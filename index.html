@@ -1277,7 +1277,7 @@ function openPortfolio(yearOffset=portfolioYearOffset){
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px">'+
       '<button class="btn" onclick="openPortfolio('+(portfolioYearOffset-1)+')" aria-label="Önceki yıl">‹</button>'+
       '<h3 style="margin:0;text-align:center">📅 '+year+' Aylık Yeni Müşteriler</h3>'+
-      '<button class="btn" onclick="openPortfolio('+(portfolioYearOffset+1)+')" aria-label="Sonraki yıl" '+(year>=currentYear+1?'disabled':'')+'>›</button>'+
+      '<button class="btn" onclick="openPortfolio('+(portfolioYearOffset+1)+')" aria-label="Sonraki yıl" '+(year>=currentYear+9?'disabled':'')+'>›</button>'+
     '</div>'+
     '<div style="display:flex;justify-content:center;gap:8px;margin-bottom:8px">'+
       '<button class="btn" onclick="openPortfolio('+ (currentYear-year) +')">Bu yıl ('+currentYear+')</button>'+
