@@ -1073,12 +1073,17 @@ async function openSalesHistory(){
 
 let allSalesPage=0;
 let allSalesFilter='month';
+let allSalesSearch='';
 const ALL_SALES_PAGE_SIZE=20;
 function openAllSales(){
   allSalesPage=0;
   allSalesFilter='month';
   $('modalTitle').textContent='🛍️ Tüm Satışlar';
+  allSalesSearch='';
   $('modalBody').innerHTML=`
+    <div class="field" style="margin-bottom:10px">
+      <input id="allSalesSearch" type="search" placeholder="🔎 Ürün adı veya satış türü ara..." oninput="allSalesSearch=this.value;allSalesPage=0;renderAllSalesPage()">
+    </div>
     <div class="sales-filter-row">
       <label for="allSalesFilter">Tarih:</label>
       <select id="allSalesFilter" onchange="allSalesFilter=this.value;allSalesPage=0;renderAllSalesPage()">
@@ -1096,6 +1101,9 @@ function openAllSales(){
 }
 function renderAllSalesPage(){
   let sales=Array.isArray(db.sales)?db.sales.slice().sort((a,b)=>(b.sale_date||b.created_at||'').localeCompare(a.sale_date||a.created_at||'')):[];
+  const query=String(allSalesSearch||'').trim().toLocaleLowerCase('tr-TR');
+  if(query)sales=sales.filter(s=>[s.product_name,s.sale_type,s.note,s.payment_method,s.sale_date]
+    .some(v=>String(v||'').toLocaleLowerCase('tr-TR').includes(query)));
   const today=localDateStr(0);
   const d=new Date(today+'T12:00:00');
   const monthStart=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';
