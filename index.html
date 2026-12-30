@@ -1094,6 +1094,7 @@ function openAllSales(){
       </select>
     </div>
     <div id="allSalesSummary" class="muted sales-summary"></div>
+    <div id="allSalesBreakdown" class="card" style="margin:10px 0;padding:12px"></div>
     <div id="allSalesList"></div>
     <div id="allSalesPager" class="sales-pager"></div>`;
   $('modal').style.display='flex';
@@ -1113,6 +1114,20 @@ function renderAllSalesPage(){
   else if(allSalesFilter==='today')sales=sales.filter(s=>(s.sale_date||'')===today);
   else if(allSalesFilter==='7days')sales=sales.filter(s=>(s.sale_date||'')>=weekStr&&(s.sale_date||'')<=today);
   const total=sales.reduce((sum,s)=>sum+Number(s.price||0),0);
+  const breakdown={};
+  sales.forEach(s=>{
+    const category=String(s.sale_type||'Diğer').trim()||'Diğer';
+    if(!breakdown[category])breakdown[category]={count:0,total:0};
+    breakdown[category].count++;
+    breakdown[category].total+=Number(s.price||0);
+  });
+  const breakdownEl=$('allSalesBreakdown');
+  if(breakdownEl){
+    const entries=Object.entries(breakdown).sort((a,b)=>b[1].total-a[1].total);
+    breakdownEl.innerHTML='<b>📊 Satış Kategorisi Dağılımı</b>'+
+      (entries.length?entries.map(([name,v])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e5ecea"><span><b>${esc(name)}</b><br><small class="muted">${v.count} satış</small></span><strong>${v.total.toLocaleString('tr-TR',{maximumFractionDigits:2})} ₺</strong></div>`).join(''):'<div class="muted" style="margin-top:8px">Bu filtrede satış yok.</div>')+
+      `<div style="display:flex;justify-content:space-between;border-top:2px solid #d7e7e1;padding-top:9px;margin-top:4px"><b>Genel toplam</b><b>${total.toLocaleString('tr-TR',{maximumFractionDigits:2})} ₺</b></div>`;
+  }
   const pages=Math.max(1,Math.ceil(sales.length/ALL_SALES_PAGE_SIZE));
   allSalesPage=Math.min(Math.max(0,allSalesPage),pages-1);
   const pageRows=sales.slice(allSalesPage*ALL_SALES_PAGE_SIZE,(allSalesPage+1)*ALL_SALES_PAGE_SIZE);
